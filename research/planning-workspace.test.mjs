@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createPlanningBoard} from './planning-workspace.mjs';
+const plan={kind:'current',title:'Fixture path',milestones:['a','b','c','d','e'],experiment:'One reversible trial',ratings:{interest:5,resources:2,confidence:3,fit:4}};
+test('keeps alternatives distinct and choice with the user',()=>{const b=createPlanningBoard();b.put(plan);b.put({...plan,kind:'wildcard'});const r=b.view();assert.deepEqual(r.missing,['alternative']);assert.equal(r.choiceRequired,true);r.paths[0].title='changed';assert.equal(b.view().paths[0].title,'Fixture path');b.clear();assert.equal(b.view().paths.length,0);});
+test('validates all five milestones and ratings',()=>{const b=createPlanningBoard();assert.throws(()=>b.put({...plan,milestones:['a']}));assert.throws(()=>b.put({...plan,ratings:{...plan.ratings,fit:9}}));});
